@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Autoencoder-Based Image Compression for Web-Based Photo Galleries</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-start relative p-4">
+<div class="absolute top-4 right-4">
+  {% if user.is_authenticated %}
+    <div class="flex items-center space-x-3">
+      <span class="text-gray-800 font-medium">
+        Welcome, {{ user.username|default:user.email }}
+      </span>
+      <a href="{% url 'logout' %}" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">
+        Logout
+      </a>
+    </div>
+  {% else %}
+    <a href="{% url 'login' %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+      Login / Register
+    </a>
+  {% endif %}
+</div>
+  <!-- Main Card -->
+  <div class="bg-white shadow-lg rounded-2xl p-8 max-w-3xl w-full mt-20">
+    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">
+      Autoencoder-Based Image Compression for Web-Based Photo Galleries
+    </h1>
+
+    <!-- Upload Section -->
+    <div class="mb-4">
+      <label class="block text-gray-700 font-medium mb-2" for="upload">Upload Image</label>
+      <input type="file" id="upload" accept="image/*" class="w-full p-2 border border-gray-300 rounded" />
+    </div>
+
+    <!-- Compress & Download Buttons -->
+    <div class="flex justify-center space-x-4 mb-6">
+      <button class="bg-yellow-600 text-black py-2.5 px-6 rounded hover:bg-yellow-700 transition">
+        Compress Image
+      </button>
+      <button class="bg-green-600 text-white py-2.5 px-6 rounded hover:bg-green-700 transition">
+        Download Image
+      </button>
+    </div>
+
+    <!-- Metrics Section -->
+    <div class="grid grid-cols-2 gap-4 text-sm text-gray-700 mb-6 border-t pt-4">
+      <div>
+        <strong>Original File Size:</strong> <span id="originalSize">--</span>
+      </div>
+      <div>
+        <strong>Compressed File Size:</strong> <span id="compressedSize">--</span>
+      </div>
+      <div>
+        <strong>Compression Ratio:</strong> <span id="compressionRatio">--</span>
+      </div>
+      <div>
+        <strong>Compression Time:</strong> <span id="compressionTime">--</span>
+      </div>
+    </div>
+
+    <!-- Preview Placeholder -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-gray-200 h-48 rounded flex items-center justify-center">
+        <span class="text-gray-500">Original Preview</span>
+      </div>
+      <div class="bg-gray-200 h-48 rounded flex items-center justify-center">
+        <span class="text-gray-500">Compressed Preview</span>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
