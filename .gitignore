@@ -22,3 +22,9 @@ frontend/build/
 
 # VSCode
 .vscode/
+
+# .gitignore
+*.h5
+*.pth
+*.pkl
+compressor/saved_models/
