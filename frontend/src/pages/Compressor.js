@@ -9,6 +9,7 @@ function Compressor() {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     setImage(file);
     setOriginalPreview(URL.createObjectURL(file));
     setCompressedUrl(null);
@@ -34,17 +35,29 @@ function Compressor() {
       const data = await response.json();
 
       if (response.ok) {
+        // Parse numerical values properly (remove units if Django sends KB/suffix)
+        const originalSize = parseFloat(data.original_size);
+        const compressedSize = parseFloat(data.compressed_size);
+        const time = parseFloat(data.compression_time);
+
+        const sizeReduction = (originalSize - compressedSize).toFixed(2);
+        const ratio = (originalSize / compressedSize).toFixed(2);
+        const savings = ((1 - compressedSize / originalSize) * 100).toFixed(2);
+
         setCompressedUrl(data.compressed_image);
         setMetrics({
-          original_size: data.original_size,
-          compressed_size: data.compressed_size,
-          ratio: data.compression_ratio,
-          time: data.compression_time,
+          original_size: originalSize.toFixed(2),
+          compressed_size: compressedSize.toFixed(2),
+          size_reduction: sizeReduction,
+          ratio,
+          savings,
+          time: time.toFixed(2),
         });
       } else {
         alert(data.error || "Compression failed");
       }
-    } catch {
+    } catch (err) {
+      console.error("Upload error:", err);
       alert("Error connecting to the backend. Make sure Django is running.");
     } finally {
       setLoading(false);
@@ -60,30 +73,37 @@ function Compressor() {
   };
 
   return (
-    <div style={{ padding: "40px", textAlign: "center" }}>
+    <div style={{ padding: "40px", textAlign: "center", minHeight: "100vh" }}>
       <h2 style={{ marginBottom: "20px", fontWeight: "600" }}>Image Compressor</h2>
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={handleFileChange}
-        style={{ marginBottom: "15px" }}
-      />
-      <button
-        onClick={handleUpload}
-        disabled={loading}
-        style={{
-          backgroundColor: "#007BFF",
-          color: "white",
-          border: "none",
-          padding: "10px 20px",
-          borderRadius: "8px",
-          marginLeft: "10px",
-          cursor: loading ? "not-allowed" : "pointer",
-        }}
-      >
-        {loading ? "Compressing..." : "Compress"}
-      </button>
+      <div style={{ marginBottom: "20px" }}>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          style={{
+            border: "1px solid #ccc",
+            padding: "8px",
+            borderRadius: "6px",
+            cursor: "pointer",
+          }}
+        />
+        <button
+          onClick={handleUpload}
+          disabled={loading}
+          style={{
+            backgroundColor: "#007BFF",
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            borderRadius: "8px",
+            marginLeft: "10px",
+            cursor: loading ? "not-allowed" : "pointer",
+          }}
+        >
+          {loading ? "Compressing..." : "Compress"}
+        </button>
+      </div>
 
       {(originalPreview || compressedUrl) && (
         <>
@@ -99,7 +119,7 @@ function Compressor() {
           >
             {originalPreview && (
               <div style={{ textAlign: "center" }}>
-                <h4 style={{ marginBottom: "10px" }}>Original</h4>
+                <h4>Original</h4>
                 <img
                   src={originalPreview}
                   alt="Original"
@@ -116,7 +136,7 @@ function Compressor() {
 
             {compressedUrl && (
               <div style={{ textAlign: "center" }}>
-                <h4 style={{ marginBottom: "10px" }}>Compressed</h4>
+                <h4>Compressed</h4>
                 <img
                   src={`http://127.0.0.1:8000${compressedUrl}`}
                   alt="Compressed"
@@ -140,13 +160,12 @@ function Compressor() {
                   backgroundColor: "#28a745",
                   color: "white",
                   border: "none",
-                  padding: "10px 22px",
+                  padding: "10px 25px",
                   borderRadius: "8px",
                   cursor: "pointer",
-                  fontSize: "16px",
                 }}
               >
-                Download Image
+                Download Compressed Image
               </button>
             </div>
           )}
@@ -198,15 +217,29 @@ function Compressor() {
               </tr>
               <tr>
                 <td style={{ padding: "10px 16px", borderBottom: "1px solid #ddd" }}>
-                  Compression Ratio
+                  Size Reduction
                 </td>
                 <td style={{ padding: "10px 16px", borderBottom: "1px solid #ddd" }}>
-                  {metrics.ratio}%
+                  {metrics.size_reduction} KB saved
                 </td>
               </tr>
               <tr>
+                <td style={{ padding: "10px 16px", borderBottom: "1px solid #ddd" }}>
+                  Compression Ratio
+                </td>
+                <td style={{ padding: "10px 16px", borderBottom: "1px solid #ddd" }}>
+                  {metrics.ratio}:1
+                </td>
+              </tr>
+              <tr>
+                <td style={{ padding: "10px 16px", borderBottom: "1px solid #ddd" }}>
+                  Savings Percentage
+                </td>
+                <td style={{ padding: "10px 16px" }}>{metrics.savings}% reduction</td>
+              </tr>
+              <tr>
                 <td style={{ padding: "10px 16px" }}>Compression Time</td>
-                <td style={{ padding: "10px 16px" }}>{metrics.time} seconds</td>
+                <td style={{ padding: "10px 16px" }}>{metrics.time} s</td>
               </tr>
             </tbody>
           </table>

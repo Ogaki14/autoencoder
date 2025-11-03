@@ -27,7 +27,14 @@ function Navbar() {
       }}
     >
       <h2 style={{ color: "#333", margin: 0 }}>Autoencoder Image Compressor</h2>
-      <button onClick={handleLogout} style={{ padding: "8px 16px" }}>
+      <button onClick={handleLogout} style={{ 
+        padding: "8px 16px" ,
+        backgroundColor: "#185a9d",
+        display: "flex",
+        color:"white",
+        borderRadius: "8px",
+        border: "none",
+      }}>
         Logout
       </button>
     </nav>
